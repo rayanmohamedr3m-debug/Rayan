@@ -26,7 +26,7 @@ button{background:#0f766e;color:#fff}input{user-select:text;-webkit-user-select:
 #x{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
 </style></head><body>
 <div id="menu"><b id="who"></b><small id="acc"></small><h1>مكعبستان</h1><canvas id="av" width="8" height="12" style="position:static"></canvas><div id="tabs"></div><div id="pane" class="p">دوس Play وابدأ</div></div>
-<div id="ui"><div id="x">＋</div><div id="log"></div><div id="hp"></div><div id="joy"><i data-d="u" style="left:55px;top:0">▲</i><i data-d="l" style="left:0;top:55px">◀</i><i data-d="s" style="left:55px;top:55px">◆</i><i data-d="r" style="left:110px;top:55px">▶</i><i data-d="d" style="left:55px;top:110px">▼</i></div>
+<div id="ui"><div id="x">＋</div><div id="log"></div><div id="hp"></div><div id="joy"><i data-d="u" style="left:55px;top:0">▲</i><i data-d="l" style="left:0;top:55px">◀</i><i data-d="s" style="left:55px;top:55px;font-size:15px">وطّي</i><i data-d="r" style="left:110px;top:55px">▶</i><i data-d="d" style="left:55px;top:110px">▼</i></div>
 <button id="jump" style="right:24px;bottom:90px;width:64px;height:64px">⤴</button><button id="down" style="right:30px;bottom:165px">⤵</button><button id="fly" style="right:80px;bottom:70px">🕊</button>
 <button id="brk" style="right:20px;bottom:195px">⛏</button><button id="put" style="right:80px;bottom:160px">🧱</button>
 <button id="bag" style="right:8px;top:8px">🎒</button><button id="chat" style="right:68px;top:8px">💬</button><button id="esc" style="left:8px;top:8px">☰</button><button id="link" style="right:128px;top:8px">🔗</button>
@@ -238,7 +238,7 @@ const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})()
 const peers=()=>net?net.peers():[];
 const isHost=()=>{if(!code||!net)return true;const a=peers().filter(p=>p.sameTab||p.presence.w==code).map(p=>p.peer).sort(),me=peers().find(p=>p.sameTab);return!me||a[0]===me.peer};
 function sync(){const here=new Set();let host=null;for(const p of peers()){const q=p.presence;if(p.sameTab||q.w!=code||!Array.isArray(q.p))continue;here.add(p.peer);
-const n=String(q.n||'لاعب').slice(0,12),o=others[p.peer]||(others[p.peer]={m:person(SK[q.sk]||SK[0],n),last:0});o.m.position.set(q.p[0],q.p[1],q.p[2]);o.m.rotation.y=q.p[3]+Math.PI;o.m.userData.head.rotation.x=-Math.max(-1.2,Math.min(1.2,q.p[4]||0));
+const n=String(q.n||'لاعب').slice(0,12),o=others[p.peer]||(others[p.peer]={m:person(SK[q.sk]||SK[0],n),last:0});o.m.position.set(q.p[0],q.p[1],q.p[2]);o.m.rotation.y=q.p[3]+Math.PI;o.m.scale.y=q.p[5]?.72:1;o.m.userData.head.rotation.x=-Math.max(-1.2,Math.min(1.2,q.p[4]||0));
 if(q.c&&seen[p.peer]!==q.c[0]){seen[p.peer]=q.c[0];say(n+': '+String(q.c[1]).slice(0,60))}
 for(const[s,i,d]of q.h||[])if(s>o.last){o.last=s;if(isHost())hitMob(i,Math.min(7,d))}
 if(Array.isArray(q.m)&&(!host||p.peer<host.peer))host=p}
@@ -262,10 +262,10 @@ if(d>90)m.hp=0;if(bad&&d<14)m.a=Math.atan2(tx-m.x,tz-m.z);else if(R()<dt/3)m.a=R
 const show=m.hp>0&&(!bad||night);m.m.visible=show;m.m.position.set(m.x,m.y,m.z);m.m.rotation.y=m.a;
 if(show&&bad){const d=H(P.x-m.x,P.z-m.z,P.y-m.y);if(d<1.5&&hurtT<=0&&!creative){hurtT=1.2;P.hp-=m.k==6?4:1.5;snd(90,.3,'sawtooth');if(m.k==6&&host)m.hp=0}if(d<10&&moan<=0){moan=4+R()*4;snd(m.k==5?400:80,.5,'sawtooth')}}});
 if(P.hp<=0){say('💀 خسرت، رجعت من جديد');P.hp=10;P.food=10;P.x=P.z=MID;P.y=top_(MID,MID);stream(25)}
-cam.position.set(P.x,P.y+(sneak&&!fly?1.4:1.6),P.z);$('ui').classList.toggle('flying',fly);cam.rotation.set(P.pitch,P.yaw,0);
+cam.position.set(P.x,P.y+(sneak&&!fly?1.15:1.6),P.z);$('ui').classList.toggle('flying',fly);cam.rotation.set(P.pitch,P.yaw,0);
 acc+=dt;if(acc>.15){acc=0;sync();const near=[...torches].map(i=>new T.Vector3(i%N+.5,F(i/N/N)+.8,F(i/N)%N+.5)).sort((a,b)=>a.distanceTo(cam.position)-b.distanceTo(cam.position));lamps.forEach((l,i)=>{l.intensity=near[i]?1.2:0;if(near[i])l.position.copy(near[i])});
 $('hp').textContent=creative?'':'❤'.repeat(Math.max(0,Math.ceil(P.hp)))+'  🍖'+Math.ceil(P.food);
-const r=v=>+v.toFixed(1);pub({n:myName,sk:skin,w:code||null,p:[r(P.x),r(P.y),r(P.z),r(P.yaw),r(P.pitch)],h:hits});if(net&&code)net.presence({m:host?mobs.map(m=>[r(m.x),m.y,r(m.z),Math.ceil(m.hp)]):null}).catch(()=>{})}
+const r=v=>+v.toFixed(1);pub({n:myName,sk:skin,w:code||null,p:[r(P.x),r(P.y),r(P.z),r(P.yaw),r(P.pitch),sneak&&!fly?1:0],h:hits});if(net&&code)net.presence({m:host?mobs.map(m=>[r(m.x),m.y,r(m.z),Math.ceil(m.hp)]):null}).catch(()=>{})}
 walk();hand(dt);stream(1);ren.render(sc,cam)}
 requestAnimationFrame(loop);
 </script></body></html>
