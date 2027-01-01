@@ -24,13 +24,14 @@ button{background:#0f766e;color:#fff}input{user-select:text;-webkit-user-select:
 #log{position:absolute;top:60px;left:8px;font-size:12px;text-shadow:0 0 3px #000;pointer-events:none;direction:rtl}
 #win{display:none;position:absolute;top:8%;left:10%;width:80%;max-height:70%;overflow:auto}
 #x{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 35px #e00000;background:#ff000022}
 </style></head><body>
 <div id="menu"><b id="who"></b><small id="acc"></small><h1>مكعبستان</h1><canvas id="av" width="8" height="12" style="position:static"></canvas><div id="tabs"></div><div id="pane" class="p">دوس Play وابدأ</div></div>
 <div id="ui"><div id="x">＋</div><div id="log"></div><div id="hp"></div><div id="joy"><i data-d="u" style="left:55px;top:0">▲</i><i data-d="l" style="left:0;top:55px">◀</i><i data-d="s" style="left:55px;top:55px;font-size:15px">وطّي</i><i data-d="r" style="left:110px;top:55px">▶</i><i data-d="d" style="left:55px;top:110px">▼</i></div>
 <button id="jump" style="right:24px;bottom:90px;width:64px;height:64px">⤴</button><button id="down" style="right:30px;bottom:165px">⤵</button><button id="fly" style="right:80px;bottom:70px">🕊</button>
 <button id="brk" style="right:20px;bottom:195px">⛏</button><button id="put" style="right:80px;bottom:160px">🧱</button>
 <button id="bag" style="right:8px;top:8px">🎒</button><button id="chat" style="right:68px;top:8px">💬</button><button id="esc" style="left:8px;top:8px">☰</button><button id="link" style="right:128px;top:8px">🔗</button>
-<div id="win" class="p"></div><div id="bar"></div></div>
+<div id="hurt" style="pointer-events:none"></div><div id="win" class="p"></div><div id="bar"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
@@ -235,7 +236,7 @@ const TABS={'▶ Play':start,'Friends':()=>pane(p=>{p.textContent=lobby?'الل�
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
 // ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
 addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
-const ver=document.createElement('small');ver.textContent='نسخة ٥';$('menu').append(ver);
+const ver=document.createElement('small');ver.textContent='نسخة ٦';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
@@ -263,7 +264,7 @@ const host=isHost();hurtT-=dt;moan-=dt;
 mobs.forEach((m,i)=>{const bad=m.k>3;if(host){if(m.hp<=0){if(R()<dt/30){m.x=Math.max(2,Math.min(N-3,P.x+R()*70-35));m.z=Math.max(2,Math.min(N-3,P.z+R()*70-35));m.y=top_(m.x,m.z);m.hp=KIND[m.k][2]}}else if(!bad||night){let tx=P.x,tz=P.z,d=H(tx-m.x,tz-m.z);for(const o of Object.values(others)){const q=o.m.position,e=H(q.x-m.x,q.z-m.z);if(e<d){d=e;tx=q.x;tz=q.z}}
 if(d>90)m.hp=0;if(bad&&d<14)m.a=Math.atan2(tx-m.x,tz-m.z);else if(R()<dt/3)m.a=R()*6.28;const v=(bad?2.2:1)*dt,nx=m.x+Math.sin(m.a)*v,nz=m.z+Math.cos(m.a)*v;if(nx>1&&nz>1&&nx<N-1&&nz<N-1){const t=top_(nx,nz);if(t-m.y<=1.2&&t>=SEA){m.x=nx;m.z=nz;m.y=t}else m.a+=2}}}
 const show=m.hp>0&&(!bad||night);m.m.visible=show;m.m.position.set(m.x,m.y,m.z);m.m.rotation.y=m.a;
-if(show&&bad){const d=H(P.x-m.x,P.z-m.z,P.y-m.y);if(d<1.5&&hurtT<=0&&!creative){hurtT=1.2;P.hp-=m.k==6?4:1.5;snd(90,.3,'sawtooth');if(m.k==6&&host)m.hp=0}if(d<10&&moan<=0){moan=4+R()*4;snd(m.k==5?400:80,.5,'sawtooth')}}});
+if(show&&bad){const d=H(P.x-m.x,P.z-m.z,P.y-m.y);if(d<1.5&&hurtT<=0&&!creative){hurtT=1.2;P.hp-=m.k==6?4:1.5;$('hurt').animate([{opacity:1},{opacity:0}],{duration:600,easing:'ease-in'});snd(90,.3,'sawtooth');if(m.k==6&&host)m.hp=0}if(d<10&&moan<=0){moan=4+R()*4;snd(m.k==5?400:80,.5,'sawtooth')}}});
 if(P.hp<=0){say('💀 خسرت، رجعت من جديد');P.hp=10;P.food=10;P.x=P.z=MID;P.y=top_(MID,MID);stream(25)}
 cam.position.set(P.x,P.y+(sneak&&!fly?1.15:1.6),P.z);$('ui').classList.toggle('flying',fly);cam.rotation.set(P.pitch,P.yaw,0);
 acc+=dt;if(acc>.15){acc=0;sync();const near=[...torches].map(i=>new T.Vector3(i%N+.5,F(i/N/N)+.8,F(i/N)%N+.5)).sort((a,b)=>a.distanceTo(cam.position)-b.distanceTo(cam.position));lamps.forEach((l,i)=>{l.intensity=near[i]?1.2:0;if(near[i])l.position.copy(near[i])});
