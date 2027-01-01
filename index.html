@@ -14,7 +14,10 @@ button{background:#0f766e;color:#fff}input{user-select:text;-webkit-user-select:
 .p{background:#0f172add;border-radius:16px;padding:10px;direction:rtl;text-align:center}.p button{margin:3px}
 #av{width:64px;height:96px}
 #ui button{position:absolute;width:52px;height:52px;border-radius:50%;background:#0f172a99;padding:0;font-size:20px}
-#joy{position:absolute;left:20px;bottom:75px;width:110px;height:110px;border-radius:50%;background:#fff3}
+#joy{position:absolute;left:12px;bottom:60px;width:162px;height:162px;touch-action:none}
+#joy i{position:absolute;width:52px;height:52px;border-radius:8px;background:#0f172a80;border:2px solid #fff5;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;pointer-events:none}
+#joy i.on{background:#fff6}
+#ui #brk,#ui #put,#ui #fly,#ui #bag,#ui #down{display:none}#ui.flying #down{display:block}
 #bar{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
 #ui #bar button,#ui #win button{position:static;border-radius:8px;width:auto;min-width:34px;height:42px;font-size:11px;padding:2px 4px}
 #hp{position:absolute;bottom:50px;width:100%;text-align:center;pointer-events:none}
@@ -23,8 +26,8 @@ button{background:#0f766e;color:#fff}input{user-select:text;-webkit-user-select:
 #x{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
 </style></head><body>
 <div id="menu"><b id="who"></b><small id="acc"></small><h1>مكعبستان</h1><canvas id="av" width="8" height="12" style="position:static"></canvas><div id="tabs"></div><div id="pane" class="p">دوس Play وابدأ</div></div>
-<div id="ui"><div id="x">＋</div><div id="log"></div><div id="hp"></div><div id="joy"></div>
-<button id="jump" style="right:20px;bottom:70px">⤴</button><button id="down" style="right:20px;bottom:130px">⤵</button><button id="fly" style="right:80px;bottom:70px">🕊</button>
+<div id="ui"><div id="x">＋</div><div id="log"></div><div id="hp"></div><div id="joy"><i data-d="u" style="left:55px;top:0">▲</i><i data-d="l" style="left:0;top:55px">◀</i><i data-d="s" style="left:55px;top:55px">◆</i><i data-d="r" style="left:110px;top:55px">▶</i><i data-d="d" style="left:55px;top:110px">▼</i></div>
+<button id="jump" style="right:24px;bottom:90px;width:64px;height:64px">⤴</button><button id="down" style="right:30px;bottom:165px">⤵</button><button id="fly" style="right:80px;bottom:70px">🕊</button>
 <button id="brk" style="right:20px;bottom:195px">⛏</button><button id="put" style="right:80px;bottom:160px">🧱</button>
 <button id="bag" style="right:8px;top:8px">🎒</button><button id="chat" style="right:68px;top:8px">💬</button><button id="esc" style="left:8px;top:8px">☰</button><button id="link" style="right:128px;top:8px">🔗</button>
 <div id="win" class="p"></div><div id="bar"></div></div>
@@ -156,14 +159,14 @@ if(code)Object.entries(shared.blocks||{}).forEach(([i,v])=>{if(v){changes[i]=v[0
 for(const k in changes){const i=U(+k),b=changes[k];W[i]=b;b==21?torches.add(i):torches.delete(i)}
 for(const k in meshes)meshes[k].forEach(m=>{sc.remove(m);m.geometry.dispose()});meshes={};
 let x=MID,z=MID;for(let i=0;i<200&&top_(x,z)<=SEA;i++){x=MID+R()*80-40;z=MID+R()*80-40}
-P={x,z,y:top_(x,z),vy:0,yaw:0,pitch:-.3,hp:10,food:10,ground:true};stream(25);inv=creative?{}:{4:3};hot=creative?[1,3,13,7,21,19,20,31,33]:[4,0,0,0,0,0,0,0,0];sel=0;fly=false;chests=code?{}:S&&S.c||{};if(code)for(const k in shared.chests||{})applyChest({key:k,val:()=>shared.chests[k]});if(S){Object.assign(P,S.p);inv=S.inv;hot=S.hot;stream(25)}
+P={x,z,y:top_(x,z),vy:0,yaw:0,pitch:-.3,hp:10,food:10,ground:true};stream(25);inv=creative?{}:{4:3};hot=creative?[1,3,13,7,21,19,20,31,33]:[4,0,0,0,0,0,0,0,0];sel=0;fly=false;sneak=false;stop();keys.jump=keys.down=0;chests=code?{}:S&&S.c||{};if(code)for(const k in shared.chests||{})applyChest({key:k,val:()=>shared.chests[k]});if(S){Object.assign(P,S.p);inv=S.inv;hot=S.hot;stream(25)}
 mobs.forEach(m=>sc.remove(m.m));mobs=[];for(let i=0;i<20;i++){const k=i<12?i%4:4+i%4,mx=x+R()*70-35,mz=z+R()*70-35;mobs.push({k,x:mx,z:mz,y:top_(mx,mz),hp:KIND[k][2],a:R()*6,m:mobMesh(k)})}bar();pub({w:code||null});
 folk.forEach(f=>sc.remove(f.m));folk=[];villages.forEach(([cx,cz,g])=>['#f8fafc','#1e40af','#166534','#9d174d','#a16207'].forEach((c,i)=>{const m=person(c,i%2?'قروية':'قروي');box(m.userData.head,['#f8fafc','#dc2626','#0f766e','#7c3aed','#334155'][i],0,.5,0,.52,.14,.52);folk.push({m,x:cx+.5,z:cz+.5,y:g,r:3.2+i%3*.6,a:i*1.26,d:i%2?1:-1})}))}
 // حركة القرويين محسوبة من الساعة، فكل اللاعبين بيشوفوهم في نفس المكان
 function walk(){const t=Date.now()/1000;for(const f of folk){const a=f.a+t*.25*f.d;f.m.visible=H(f.x-P.x,f.z-P.z)<80;f.m.position.set(f.x+Math.cos(a)*f.r,f.y,f.z+Math.sin(a)*f.r);f.m.rotation.y=Math.atan2(-Math.sin(a)*f.d,Math.cos(a)*f.d)}}
 const have=id=>creative?99:inv[id]||0,add=(id,n)=>{if(creative)return;inv[id]=(inv[id]||0)+n;if(!hot.includes(id)){const i=hot.indexOf(0);if(i>=0)hot[i]=id}bar()};
 function btn(p,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;p.append(b);return b}
-function bar(){$('bar').textContent='';hot.forEach((id,i)=>{const b=btn($('bar'),id&&have(id)?NM[id]+(creative?'':' '+inv[id]):'·',()=>{sel=i;bar()});b.style.border=i==sel?'2px solid #fde047':'2px solid #555';if(id&&COL[id])b.style.background=COL[id]})}
+function bar(){$('bar').textContent='';hot.forEach((id,i)=>{const b=btn($('bar'),id&&have(id)?NM[id]+(creative?'':' '+inv[id]):'·',()=>{sel=i;bar()});b.style.border=i==sel?'2px solid #fde047':'2px solid #555';if(id&&COL[id])b.style.background=COL[id]});btn($('bar'),'⋯',()=>$('bag').onclick())}
 const KEY={W:4,P:13,S:39,C:3,I:34,O:11,L:5,U:40};
 const REC=[[13,4,'W'],[39,4,'P/P'],[18,1,'PP/PP'],[33,1,'PPP/ S / S '],[32,1,'PP/PS/ S'],[31,1,'P/P/S'],[38,1,'III/ S / S '],[37,1,'I/I/S'],[21,4,'O/S'],[17,1,'CCC/C C/CCC'],[16,1,'PPP/P P/PPP'],[19,1,'PP/PP/PP'],[20,3,'S S/SSS/S S'],[15,1,'UUU/PPP'],[14,2,'PP']];
 function shape(g){const f=g.map((v,i)=>v?i:-1).filter(i=>i>=0);if(!f.length)return'';const xs=f.map(i=>i%3),ys=f.map(i=>i/3|0),out=[];for(let y=Math.min(...ys);y<=Math.max(...ys);y++){const row=[];for(let x=Math.min(...xs);x<=Math.max(...xs);x++)row.push(g[y*3+x]||0);out.push(row.join())}return out.join('/')}
@@ -198,10 +201,15 @@ if(b==15){if(Math.sin(dayT/600*6.283)<0){dayT=20;say('صباح الخير ☀')}
 if(b==16){const k=K(I(...p)),c=chests[k]=chests[k]||{};return win('الصندوق',w=>{btn(w,'حط اللي في إيدك',()=>{const h=hot[sel];if(!creative&&have(h)){c[h]=(c[h]||0)+inv[h];inv[h]=0;pushChest(k,c);bar();$('win').style.display='none'}});for(const q in c)if(c[q])btn(w,NM[q]+' '+c[q],()=>{add(+q,c[q]);c[q]=0;pushChest(k,c);$('win').style.display='none'})})}
 if(!prev||!id||id>=25||!have(id))return;const[x,y,z]=prev;if(solid(id)&&x==F(P.x)&&z==F(P.z)&&(y==F(P.y)||y==F(P.y+1)))return;edit(x,y,z,id);snd(300,.08);if(!creative){inv[id]--;bar()}}
 $('brk').onclick=()=>dig(aim());$('put').onclick=()=>place(aim());
-const keys={};for(const k of['jump','down']){const b=$(k);b.onpointerdown=()=>keys[k]=1;b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[k]=0}
-$('fly').onclick=()=>{if(!creative)return say('الطيران في الإبداع بس');fly=!fly;P.vy=0};
-let jx=0,jy=0,look=null,hold;const J=$('joy');function joy(e){const r=J.getBoundingClientRect(),x=(e.clientX-r.left-55)/45,y=(e.clientY-r.top-55)/45,d=Math.max(1,H(x,y));jx=x/d;jy=y/d}
-J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);joy(e)};J.onpointermove=e=>{if(J.hasPointerCapture(e.pointerId))joy(e)};J.onpointerup=J.onpointercancel=()=>jx=jy=0;
+const keys={};let jx=0,jy=0,look=null,hold,sneak=false,sprint=false,lastJump=0,lastFwd=0,wasFwd=false;
+for(const k of['jump','down']){const b=$(k);b.onpointerdown=()=>{keys[k]=1;if(k=='jump'&&creative){const t=performance.now();if(t-lastJump<300){fly=!fly;P.vy=0;lastJump=0}else lastJump=t}};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[k]=0}
+// أسهم زي ماين كرافت: دوس مرتين على قدام عشان تجري، والزرار اللي في النص للتسلل
+const J=$('joy'),lit=()=>{for(const e of J.children){const d=e.dataset.d;e.classList.toggle('on',d=='u'&&jy<0||d=='d'&&jy>0||d=='l'&&jx<0||d=='r'&&jx>0||d=='s'&&sneak)}};
+function joy(e){const r=J.getBoundingClientRect(),x=e.clientX-r.left-81,y=e.clientY-r.top-81;jx=Math.abs(x)>27?Math.sign(x):0;jy=Math.abs(y)>27?Math.sign(y):0;const d=Math.max(1,H(jx,jy));jx/=d;jy/=d;
+const fwd=jy<0;if(fwd&&!wasFwd){const t=performance.now();if(t-lastFwd<300&&!sneak)sprint=true;lastFwd=t}if(!fwd)sprint=false;wasFwd=fwd;lit()}
+const stop=()=>{jx=jy=0;sprint=false;wasFwd=false;lit()};
+J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);const r=J.getBoundingClientRect();if(H(e.clientX-r.left-81,e.clientY-r.top-81)<28){sneak=!sneak;sprint=false;lit()}else joy(e)};
+J.onpointermove=e=>{if(J.hasPointerCapture(e.pointerId))joy(e)};J.onpointerup=J.onpointercancel=stop;
 const cv=ren.domElement,ndc=e=>[e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2];
 cv.onpointerdown=e=>{if(!on)return;clearInterval(hold);look={id:e.pointerId,x:e.clientX,y:e.clientY,d:0,t:performance.now()};hold=setInterval(()=>{if(look&&look.d<12){look.broke=1;dig(aim(...ndc(e)))}},550)};
 addEventListener('pointermove',e=>{if(!look||e.pointerId!=look.id)return;const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;look.d+=Math.abs(dx)+Math.abs(dy);P.yaw-=dx*.006;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-dy*.006))});
@@ -241,8 +249,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
 dayT=code?Date.now()/1000%600:(dayT+dt)%600;const ang=dayT/600*6.283,sun=Math.sin(ang),light=Math.max(.22,Math.min(1,sun*2+.4)),night=sun<-.05;
 amb.intensity=light;sc.background.setRGB(.5*light,.75*light,light);sc.fog.color.copy(sc.background);
 sky.forEach((m,i)=>{const a=ang+i*Math.PI;m.position.set(P.x+Math.cos(a)*120,Math.sin(a)*120,P.z)});for(const c of clouds){c.position.x+=dt;if(c.position.x>150)c.position.x=-50}
-const feet=get(F(P.x),F(P.y+.2),F(P.z)),water=feet==22,ladder=feet==20,s=(fly?9:water?2.5:4.5)*dt,sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),mx=(jx*cs+jy*sn)*s,mz=(-jx*sn+jy*cs)*s;
-for(const[ax,az]of[[mx,0],[0,mz]]){const nx=Math.max(1,Math.min(N-1,P.x+ax)),nz=Math.max(1,Math.min(N-1,P.z+az));if(!blocked(nx,P.y,nz)){P.x=nx;P.z=nz}else if(P.ground&&!blocked(nx,P.y+1.05,nz))P.vy=7}
+const feet=get(F(P.x),F(P.y+.2),F(P.z)),water=feet==22,ladder=feet==20,s=(fly?9:water?2.5:4.5)*(sneak&&!fly?.4:sprint?1.5:1)*dt,sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),mx=(jx*cs+jy*sn)*s,mz=(-jx*sn+jy*cs)*s;
+for(const[ax,az]of[[mx,0],[0,mz]]){const nx=Math.max(1,Math.min(N-1,P.x+ax)),nz=Math.max(1,Math.min(N-1,P.z+az));if(sneak&&!fly&&P.ground&&!blocked(nx,P.y-.6,nz))continue;if(!blocked(nx,P.y,nz)){P.x=nx;P.z=nz}else if(P.ground&&!blocked(nx,P.y+1.05,nz))P.vy=7}
 if(fly)P.vy=((keys.jump|0)-(keys.down|0))*7;else if(water||ladder)P.vy=keys.jump||(ladder&&jy<-.3)?3:-1.5;else{if(keys.jump&&P.ground)P.vy=8;P.vy-=22*dt}
 const ny=P.y+P.vy*dt;if(!blocked(P.x,ny,P.z)){P.y=ny;P.ground=false}else{if(P.vy<-13&&!creative)P.hp-=(-P.vy-13)/2;P.ground=P.vy<0;if(P.ground)P.y=F(ny)+1;P.vy=0}
 step+=H(mx,mz);if(step>1.6&&P.ground){step=0;snd(70,.06,'triangle')}
@@ -253,7 +261,7 @@ if(d>90)m.hp=0;if(bad&&d<14)m.a=Math.atan2(tx-m.x,tz-m.z);else if(R()<dt/3)m.a=R
 const show=m.hp>0&&(!bad||night);m.m.visible=show;m.m.position.set(m.x,m.y,m.z);m.m.rotation.y=m.a;
 if(show&&bad){const d=H(P.x-m.x,P.z-m.z,P.y-m.y);if(d<1.5&&hurtT<=0&&!creative){hurtT=1.2;P.hp-=m.k==6?4:1.5;snd(90,.3,'sawtooth');if(m.k==6&&host)m.hp=0}if(d<10&&moan<=0){moan=4+R()*4;snd(m.k==5?400:80,.5,'sawtooth')}}});
 if(P.hp<=0){say('💀 خسرت، رجعت من جديد');P.hp=10;P.food=10;P.x=P.z=MID;P.y=top_(MID,MID);stream(25)}
-cam.position.set(P.x,P.y+1.6,P.z);cam.rotation.set(P.pitch,P.yaw,0);
+cam.position.set(P.x,P.y+(sneak&&!fly?1.4:1.6),P.z);$('ui').classList.toggle('flying',fly);cam.rotation.set(P.pitch,P.yaw,0);
 acc+=dt;if(acc>.15){acc=0;sync();const near=[...torches].map(i=>new T.Vector3(i%N+.5,F(i/N/N)+.8,F(i/N)%N+.5)).sort((a,b)=>a.distanceTo(cam.position)-b.distanceTo(cam.position));lamps.forEach((l,i)=>{l.intensity=near[i]?1.2:0;if(near[i])l.position.copy(near[i])});
 $('hp').textContent=creative?'':'❤'.repeat(Math.max(0,Math.ceil(P.hp)))+'  🍖'+Math.ceil(P.food);
 const r=v=>+v.toFixed(1);pub({n:myName,sk:skin,w:code||null,p:[r(P.x),r(P.y),r(P.z),r(P.yaw),r(P.pitch)],h:hits});if(net&&code)net.presence({m:host?mobs.map(m=>[r(m.x),m.y,r(m.z),Math.ceil(m.hp)]):null}).catch(()=>{})}
