@@ -233,6 +233,9 @@ const TABS={'▶ Play':start,'Friends':()=>pane(p=>{p.textContent=lobby?'الل�
 'Marketplace':()=>alert_('المتجر قريب'),
 'Settings':()=>pane(p=>{const i=field(p,'اسمك',myName);btn(p,'حفظ',()=>{myName=i.value.trim().slice(0,12)||myName;avatar();pub({n:myName})});btn(p,mute?'الصوت: مقفول':'الصوت: شغال',()=>{mute=!mute;TABS.Settings()});btn(p,creative?'وضع الإبداع: مفتوح ✅':'وضع الإبداع: مقفول (سيرفايفل)',()=>{setCreative();TABS.Settings()})})};
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
+// ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
+addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
+const ver=document.createElement('small');ver.textContent='نسخة ٥';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
