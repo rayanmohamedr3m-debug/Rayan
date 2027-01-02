@@ -32,6 +32,8 @@ button{background:#0f766e;color:#fff}input{user-select:text;-webkit-user-select:
 @media(max-height:500px){#menu{gap:4px;padding:6px}#menu h1{font-size:20px}#av{width:56px;height:76px}}
 #games{display:none;position:fixed;inset:0;z-index:5;overflow:auto;touch-action:pan-y;background:#0f172af2;padding:12px;direction:rtl;text-align:center}
 #games *{touch-action:pan-y}#games button{display:block;width:100%;max-width:520px;margin:6px auto;min-height:46px}
+#win,#win *{touch-action:pan-y}
+#win h4{margin:10px 0 4px;color:#fde68a}#win p{margin:3px 0;line-height:1.5}
 </style></head><body>
 <div id="menu"><b id="who"></b><small id="acc"></small><h1>مكعبستان</h1><canvas id="av" style="position:static"></canvas><div id="tabs"></div><div id="pane" class="p">دوس Play وابدأ</div></div>
 <div id="games"></div>
@@ -298,7 +300,20 @@ knock=setInterval(()=>{if(!look){clearInterval(knock);return}if(look.d<12&&perfo
 addEventListener('pointermove',e=>{if(!look||e.pointerId!=look.id)return;const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;look.d+=Math.abs(dx)+Math.abs(dy);P.yaw-=dx*.006;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-dy*.006))});
 const up=e=>{if(!look||e.pointerId!=look.id)return;clearInterval(hold);clearInterval(knock);if(!look.broke&&look.d<12&&performance.now()-look.t<400)place(aim(...ndc(e)));look=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function pub(o){for(const n of new Set([net,lobby]))if(n)n.presence(o).catch(()=>{})}
-$('chat').onclick=()=>win('الشات',w=>{const i=document.createElement('input');i.maxLength=60;w.append(i);btn(w,'ابعت',()=>{const t=i.value.trim();if(!t)return;chatMsg=[++seq,t];say(myName+': '+t);pub({c:chatMsg});w.style.display='none'});i.focus()});
+// ===== دليل اللعب (من جوه الشات) =====
+const GUIDE=[['الحركة',['الأسهم: تمشي. دوس ▲ مرتين وخليك ضاغط: تجري','⤴: تنط أو تعوم لفوق. «وطّي»: تتسلل ومتقعش من الحواف','اسحب على الشاشة: تبص حواليك']],
+['البناء والتكسير',['لمسة: تحط المكعب أو تفتح الباب','ضغطة طويلة: تكسّر، والحاجة بتقع وتلمّها لما تمشي عليها','الحجر والخامات محتاجين فاس. الدهب والدايموند محتاجين فاس حديد','البلطة بتطلعلك خشب أكتر']],
+['أول يوم',['كسّر شجرة ← خد الخشب ← اعمله ألواح ← عصاية ← فاس وسيف','افتح التصنيع من ⋯ أو المس الطاولة']],
+['الأكل والقتال',['اضرب البقرة أو الخروف تاخد لحمة (والخروف صوف كمان)','امسك اللحمة والمس الشاشة: تاكل','لمسة على الوحش: تضربه (ضربة كل ثانية)']],
+['السرير والصندوق والحصان',['المس السرير: هترجع عنده لو خسرت، ولو بالليل هيبقى صبح','المس الصندوق: تخزّن وتاخد','المس الحصان: تركبه. «انزل»: تنزل']],
+['الدروع والمية',['امسك الدرع والمس الشاشة: تلبسه. من ⋯ تقلعه','تحت المية الفقاعات بتخلص وبعدها القلوب تنقص']],
+['مع صحابك',['Servers: اعملوا غرفة بكود، أو ابعت رابط 🔗','«ارمي»: ترمي حاجة لصاحبك']]];
+function guide(){win('ازاي تلعب',w=>{const add_=(tag,text,css)=>{const e=document.createElement(tag);e.textContent=text;if(css)e.style.cssText=css;w.append(e);return e};
+for(const[t,lines]of GUIDE){add_('h4',t);for(const l of lines)add_('p',l)}
+add_('h4','التصنيع (حط الخامات بالشكل ده)');for(const[id,n,pattern]of REC){add_('p',NM[id]+' ×'+n,'font-weight:700;margin-top:8px');const rows=pattern.split('/'),width=Math.max(...rows.map(r=>r.length));
+const g=add_('div','','display:grid;gap:2px;justify-content:center;direction:ltr;grid-template-columns:repeat('+width+',58px)');for(const r of rows)for(const c of r.padEnd(width)){const d=document.createElement('div');d.textContent=KEY[c]?NM[KEY[c]]:'';d.style.cssText='min-height:30px;border:1px solid #94a3b8;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;background:'+(KEY[c]?'#334155':'transparent');g.append(d)}}
+add_('h4','الفرن (المس الفرن)');for(const[id,n,need]of SMELT)add_('p',Object.entries(need).map(([k,v])=>v+' '+NM[k]).join(' + ')+' ← '+NM[id]+' ×'+n)})}
+$('chat').onclick=()=>win('الشات',w=>{btn(w,'📖 ازاي تلعب',guide);const i=document.createElement('input');i.maxLength=60;w.append(i);btn(w,'ابعت',()=>{const t=i.value.trim();if(!t)return;chatMsg=[++seq,t];say(myName+': '+t);pub({c:chatMsg});w.style.display='none'});i.focus()});
 $('esc').onclick=()=>{dismount();save();on=false;alert_('تقدمك اتحفظ');$('menu').style.display='flex';$('ui').style.display='none';pub({p:null,m:null,h:null,w:null})};
 $('link').onclick=()=>{if(!code)return say('ادخل غرفة من Servers الأول');if(!location.protocol.startsWith('http'))return say('كود الغرفة: '+code);
 const url=location.origin+location.pathname+'?room='+code;
@@ -341,7 +356,7 @@ row.scrollIntoView({block:'nearest'})}),
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
 // ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
 addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
-const ver=document.createElement('small');ver.textContent='نسخة ٢٣';$('menu').append(ver);
+const ver=document.createElement('small');ver.textContent='نسخة ٢٤';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
