@@ -182,7 +182,7 @@ for(const k in changes){const i=U(+k),b=changes[k];W[i]=b;b==21?torches.add(i):t
 for(const k in meshes)meshes[k].forEach(m=>{sc.remove(m);m.geometry.dispose()});meshes={};
 let x=MID,z=MID;for(let i=0;i<200&&top_(x,z)<=SEA;i++){x=MID+R()*80-40;z=MID+R()*80-40}
 P={x,z,y:top_(x,z),vy:0,yaw:0,pitch:-.3,hp:10,food:10,ground:true,armor:0,air:10,drown:0};stream(25);inv=creative?{}:{4:3};hot=creative?[1,3,13,7,21,19,20,31,33]:[4,0,0,0,0,0,0,0,0];sel=0;fly=false;sneak=false;stop();keys.jump=keys.down=0;chests=code?{}:S&&S.c||{};if(code)for(const k in shared.chests||{})applyChest({key:k,val:()=>shared.chests[k]});if(S){Object.assign(P,S.p);inv=S.inv;hot=S.hot;stream(25)}
-for(const k in drops)delDrop(k);if(!code&&S&&S.d)S.d.forEach((d,i)=>addDrop('s'+i,d));mobs.forEach(m=>sc.remove(m.m));mobs=[];arrows.forEach(o=>sc.remove(o.a));arrows=[];for(let i=0;i<23;i++){const k=i>=20?8:i<12?i%4:4+i%4,mx=x+R()*70-35,mz=z+R()*70-35;mobs.push({k,x:mx,z:mz,y:top_(mx,mz),hp:KIND[k][2],a:R()*6,m:mobMesh(k)})}bar();pub({w:code||null});
+for(const k in drops)delDrop(k);if(!code&&S&&S.d)S.d.forEach((d,i)=>addDrop('s'+i,d));mobs.forEach(m=>sc.remove(m.m));mobs=[];arrows.forEach(o=>sc.remove(o.a));arrows=[];for(let i=0;i<23;i++){const k=i>=20?8:i<12?i%4:[4,5,7][i%3],mx=x+R()*70-35,mz=z+R()*70-35;mobs.push({k,x:mx,z:mz,y:top_(mx,mz),hp:KIND[k][2],a:R()*6,m:mobMesh(k)})}bar();pub({w:code||null});
 folk.forEach(f=>sc.remove(f.m));folk=[];villages.forEach(([cx,cz,g])=>['#f8fafc','#1e40af','#166534','#9d174d','#a16207'].forEach((c,i)=>{const m=person(c,i%2?'قروية':'قروي');box(m.userData.head,['#f8fafc','#dc2626','#0f766e','#7c3aed','#334155'][i],0,.5,0,.52,.14,.52);folk.push({m,x:cx+.5,z:cz+.5,y:g,r:3.2+i%3*.6,a:i*1.26,d:i%2?1:-1})}))}
 // حركة القرويين محسوبة من الساعة، فكل اللاعبين بيشوفوهم في نفس المكان
 function walk(){const t=Date.now()/1000;for(const f of folk){const a=f.a+t*.25*f.d;f.m.visible=H(f.x-P.x,f.z-P.z)<80;f.m.position.set(f.x+Math.cos(a)*f.r,f.y,f.z+Math.sin(a)*f.r);f.m.rotation.y=Math.atan2(-Math.sin(a)*f.d,Math.cos(a)*f.d)}}
@@ -265,7 +265,7 @@ const TABS={'▶ Play':games,'Friends':()=>pane(p=>{p.textContent=lobby?'الل�
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
 // ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
 addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
-const ver=document.createElement('small');ver.textContent='نسخة ١٣';$('menu').append(ver);
+const ver=document.createElement('small');ver.textContent='نسخة ١٤';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
