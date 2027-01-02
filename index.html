@@ -190,9 +190,13 @@ const doorTex=(()=>{const c=document.createElement('canvas');c.width=16;c.height
 const doorM=new T.MeshLambertMaterial({map:doorTex}),doorG=[1,2].map(h=>{const g=new T.BoxGeometry(.98,h-.02,.14);g.translate(.5,h/2,0);return g});
 // المكعبين بتوع نفس الباب
 function halves(x,y,z){let low=y;while(isDoor(get(x,low-1,z)))low--;const base=y-(y-low)%2;return isDoor(get(x,base+1,z))?[base,base+1]:[base]}
-function doorMesh(x,y,z){const h=halves(x,y,z);if(h[0]!=y)return;const alongZ=solid(get(x,y,z-1))&&solid(get(x,y,z+1))&&!(solid(get(x-1,y,z))&&solid(get(x+1,y,z))),base=alongZ?-Math.PI/2:0,m=new T.Mesh(doorG[h.length-1].clone(),doorM),k=I(x,y,z);
-m.position.set(alongZ?x+.5:x,y,alongZ?z:z+.5);m.userData.to=base-(get(x,y,z)==24?Math.PI/2:0);m.rotation.y=doorAng[k]===undefined?m.userData.to:doorAng[k];doors.set(k,m);sc.add(m);return m}
-function swingDoors(dt){for(const[k,m]of doors){if(!m.parent){doors.delete(k);continue}const d=m.userData.to-m.rotation.y;m.rotation.y+=Math.sign(d)*Math.min(Math.abs(d),dt*5);doorAng[k]=m.rotation.y}}
+// اتجاه الباب ثابت سواء مفتوح أو مقفول، والبابين اللي جنب بعض كل واحد مفصلته على طرف وبيفتحوا لنفس الناحية
+function doorMesh(x,y,z){const h=halves(x,y,z);if(h[0]!=y)return;const D=(a,c)=>isDoor(get(a,y,c)),J=(a,c)=>{const b=get(a,y,c);return isDoor(b)||solid(b)},dz=D(x,z-1)||D(x,z+1),dx=D(x-1,z)||D(x+1,z),
+alongZ=dx||dz?dz&&!dx:J(x,z-1)+J(x,z+1)>J(x-1,z)+J(x+1,z),second=alongZ?D(x,z-1)&&!D(x,z+1):D(x-1,z)&&!D(x+1,z),m=new T.Mesh(doorG[h.length-1].clone(),doorM),k=I(x,y,z);
+m.position.set(alongZ?x+.5:second?x+1:x,y,alongZ?(second?z+1:z):z+.5);return swing_(m,k,alongZ?(second?Math.PI/2:-Math.PI/2):(second?Math.PI:0),second?1:-1,get(x,y,z)==24)}
+// doorAng = الباب مفتوح قد إيه (من ٠ لربع لفة)
+function swing_(m,k,base,dir,open){Object.assign(m.userData,{base,dir,want:open?Math.PI/2:0});if(doorAng[k]===undefined)doorAng[k]=m.userData.want;m.rotation.y=base+dir*doorAng[k];doors.set(k,m);sc.add(m);return m}
+function swingDoors(dt){for(const[k,m]of doors){if(!m.parent){doors.delete(k);continue}const u=m.userData,d=u.want-doorAng[k];doorAng[k]+=Math.sign(d)*Math.min(Math.abs(d),dt*5);m.rotation.y=u.base+u.dir*doorAng[k]}}
 // ===== السرير: مكعبين. 15 رجل السرير، ومن 25 لـ28 ناحية المخدة (الرقم بيقول الاتجاه) =====
 const BDIR=[[1,0],[-1,0],[0,1],[0,-1]],isHead=b=>b>=25&&b<=28,isBed=b=>b==15||isHead(b);
 // المكعبين بتوع نفس السرير: [الرجل، المخدة]
@@ -215,7 +219,7 @@ if(b==53)return at(merged('wheat',()=>[-.28,0,.28].flatMap(a=>[-.28,0,.28].flatM
 if(b==50){const m=BDIR.map(([dx,dz])=>joins(get(x+dx,y,z+dz))?1:0);return at(merged('fence'+m.join(''),()=>{const l=[[0,.55,0,.24,1.1,.24]];BDIR.forEach(([dx,dz],i)=>{if(m[i])for(const h of[.42,.82])l.push([dx*.31,h,dz*.31,dx?.4:.1,.14,dz?.4:.1])});return l}),flat('#a9743a'),x+.5,y,z+.5)}
 // البوابة: ضلفة بتلف على المفصلة زي الباب
 const alongZ=(joins(get(x,y,z-1))||joins(get(x,y,z+1)))&&!(joins(get(x-1,y,z))||joins(get(x+1,y,z))),base=alongZ?-Math.PI/2:0,k=I(x,y,z),m=at(merged('gate',()=>[[.07,.62,0,.12,.86,.1],[.93,.62,0,.12,.86,.1],[.5,.42,0,.78,.14,.08],[.5,.82,0,.78,.14,.08],[.5,.62,0,.14,.3,.08]]),flat('#8a5a28'),alongZ?x+.5:x,y,alongZ?z:z+.5);
-m.userData.to=base-(b==52?Math.PI/2:0);m.rotation.y=doorAng[k]===undefined?m.userData.to:doorAng[k];doors.set(k,m);return m}
+return swing_(m,k,base,-1,b==52)}
 const texMat=(key,draw)=>{if(bedMats[key])return bedMats[key];const v=document.createElement('canvas');v.width=v.height=64;draw(v.getContext('2d'));const t=new T.CanvasTexture(v);t.magFilter=T.NearestFilter;return bedMats[key]=new T.MeshLambertMaterial({map:t,alphaTest:.3,transparent:true,side:T.DoubleSide})};
 const tntMats=()=>{const side=texMat('tnt',q=>{q.fillStyle='#c81e1e';q.fillRect(0,0,64,64);q.fillStyle='#8f1414';for(let x=0;x<64;x+=16)q.fillRect(x,0,2,64);q.fillStyle='#f3f4f6';q.fillRect(0,20,64,24);q.fillStyle='#111';q.font='bold 20px monospace';q.textAlign='center';q.fillText('TNT',32,39)}),top=flat('#a16207');return[side,side,top,top,side,side]};
 function mineMesh(x,y,z,out){const b=W[I(x,y,z)],at=(g,m,px,py,pz)=>{const o=new T.Mesh(g,m);o.position.set(px,py,pz);sc.add(o);out.push(o);return o};
@@ -455,7 +459,7 @@ row.scrollIntoView({block:'nearest'})}),
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
 // ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
 addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
-const ver=document.createElement('small');ver.textContent='نسخة ٢٩';$('menu').append(ver);
+const ver=document.createElement('small');ver.textContent='نسخة ٣٠';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
