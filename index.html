@@ -28,8 +28,13 @@ button{background:#0f766e;color:#fff}input{user-select:text;-webkit-user-select:
 #sea{position:fixed;inset:0;pointer-events:none;display:none;background:#5ec8ff55}
 #air{position:absolute;bottom:72px;width:100%;display:flex;justify-content:center;gap:3px;pointer-events:none}
 #air b{width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#7dd3fcaa}
+#menu,#menu *{touch-action:pan-y}#menu>*{flex-shrink:0}
+@media(max-height:500px){#menu{gap:4px;padding:6px}#menu h1{font-size:20px}#av{width:56px;height:76px}}
+#games{display:none;position:fixed;inset:0;z-index:5;overflow:auto;touch-action:pan-y;background:#0f172af2;padding:12px;direction:rtl;text-align:center}
+#games *{touch-action:pan-y}#games button{display:block;width:100%;max-width:520px;margin:6px auto;min-height:46px}
 </style></head><body>
 <div id="menu"><b id="who"></b><small id="acc"></small><h1>مكعبستان</h1><canvas id="av" style="position:static"></canvas><div id="tabs"></div><div id="pane" class="p">دوس Play وابدأ</div></div>
+<div id="games"></div>
 <div id="ui"><div id="x">＋</div><div id="log"></div><div id="hp"></div><div id="joy"><i data-d="u" style="left:55px;top:0">▲</i><i data-d="l" style="left:0;top:55px">◀</i><i data-d="s" style="left:55px;top:55px;font-size:15px">وطّي</i><i data-d="r" style="left:110px;top:55px">▶</i><i data-d="d" style="left:55px;top:110px">▼</i></div>
 <button id="jump" style="right:24px;bottom:90px;width:64px;height:64px">⤴</button><button id="down" style="right:30px;bottom:165px">⤵</button><button id="fly" style="right:80px;bottom:70px">🕊</button>
 <button id="brk" style="right:20px;bottom:195px">⛏</button><button id="put" style="right:80px;bottom:160px">🧱</button>
@@ -294,8 +299,19 @@ const hist=()=>{try{return JSON.parse(localStorage.hist)||[]}catch(e){return[]}}
 const same=(a,b)=>a.code==b.code&&a.world==b.world&&a.cr==b.cr;
 const here_=()=>({code,world:code?'':world,cr:creative?1:0});
 function remember(friend){const l=hist(),e=here_(),old=l.find(x=>same(x,e))||{...e,friends:[]};if(friend){if(old.friends.includes(friend))return;old.friends=[friend,...old.friends].slice(0,4)}old.at=Date.now();putHist([old,...l.filter(x=>!same(x,e))])}
-async function resume(e){if(busy)return;if(creative!=!!e.cr)setCreative();if(e.code)return join(e.code);world=e.world;if(net!==lobby)await net.leave();net=lobby;code='';start()}
-function games(){const l=hist();if(!l.length)return start();pane(p=>{p.textContent='جيماتك:';for(const e of l){const t=(e.code?'👥 غرفة '+e.code+(e.friends.length?' — مع '+e.friends.join('، '):''):'🌍 '+e.world)+' — '+(e.cr?'إبداع':'بقاء')+' — '+new Date(e.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});const b=btn(p,t,()=>resume(e));b.style.cssText='display:block;width:100%;margin:4px 0'}})}
+async function resume(e){if(busy)return;$('games').style.display='none';if(creative!=!!e.cr)setCreative();if(e.code)return join(e.code);world=e.world;if(net!==lobby)await net.leave();net=lobby;code='';start()}
+const title_=e=>(e.code?'👥 غرفة '+e.code+(e.friends.length?' — مع '+e.friends.join('، '):''):'🌍 '+e.world)+' — '+(e.cr?'إبداع':'بقاء');
+const keyOf=e=>{let h=7;for(const c of(e.code?'c:'+e.code:'w:'+e.world))h=(h*31+c.codePointAt(0))%1e9;return'save-'+(e.cr?'c':'s')+h};
+// مسح الجيم: من القايمة ومعاه الحفظ بتاعه. عالم الغرفة المشترك مع صحابك مابيتمسحش
+async function wipe(e){putHist(hist().filter(x=>!same(x,e)));const k=keyOf(e);try{delete localStorage[k]}catch(_){}
+try{if(await wait(ready,4000))await ref(k).set(null)}catch(_){}}
+function games(){const l=hist();if(!l.length){$('games').style.display='none';return start()}const g=$('games');g.style.display='block';g.textContent='';
+const h=document.createElement('div');h.textContent='جيماتك — دوس عشان تلعب، ودوس مطوّل عشان تمسح';g.append(h);
+for(const e of l){let t,held=false,x=0,y=0;const b=btn(g,title_(e)+' — '+new Date(e.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}),()=>{if(!held)resume(e)}),stop=()=>clearTimeout(t);
+b.onpointerdown=v=>{held=false;x=v.clientX;y=v.clientY;stop();t=setTimeout(()=>{held=true;ask(e)},650)};b.onpointermove=v=>{if(H(v.clientX-x,v.clientY-y)>12)stop()};b.onpointerup=b.onpointercancel=b.onpointerleave=stop;b.oncontextmenu=v=>v.preventDefault()}
+btn(g,'✖ رجوع',()=>g.style.display='none').style.background='#475569'}
+function ask(e){const g=$('games');g.textContent='';const h=document.createElement('p');h.textContent='عايز تمسح «'+title_(e)+'»؟';g.append(h);
+const yes=btn(g,'🗑 أيوه امسحه',async()=>{if(!armed())return;yes.disabled=true;await wipe(e);hist().length?games():g.style.display='none'}),born=performance.now(),armed=()=>performance.now()-born>400;yes.style.background='#b91c1c';btn(g,'لأ، رجوع',()=>{if(armed())games()})}
 const TABS={'▶ Play':games,'Friends':()=>pane(p=>{p.textContent=lobby?'اللي أونلاين:':'الأونلاين مش متاح هنا';for(const q of lobby?lobby.peers():[]){const w=String(q.presence.w||'');btn(p,'🟢 '+String(q.presence.n||'لاعب').slice(0,12)+(w?' — '+w.slice(0,16):''),()=>w&&join(w))}}),
 'Servers':()=>pane(p=>{const i=field(p,'كود أو اسم السيرفر');btn(p,'دخول',()=>join(i.value));btn(p,'إنشاء غرفة بكود',()=>join('r'+F(R()*9000+1000)))}),
 'Worlds':()=>pane(p=>{const i=field(p,'اسم العالم',world);btn(p,'العب فيه لوحدك',()=>{world=i.value||world;if(net!==lobby)net.leave();net=lobby;code='';start()});btn(p,creative?'الوضع: إبداع':'الوضع: بقاء',()=>{setCreative();TABS.Worlds()})}),
@@ -305,7 +321,7 @@ const TABS={'▶ Play':games,'Friends':()=>pane(p=>{p.textContent=lobby?'الل�
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
 // ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
 addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
-const ver=document.createElement('small');ver.textContent='نسخة ١٩';$('menu').append(ver);
+const ver=document.createElement('small');ver.textContent='نسخة ٢٠';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
