@@ -175,7 +175,7 @@ const pushChest=(k,c)=>{if(WR)WR.child('chests/'+k).set(c).catch(()=>{})};
 function watch(){if(!WR)return;WR.child('time').on('value',s=>roomTm=s.val());WR.child('drops').on('child_added',s=>addDrop(s.key,s.val()));WR.child('drops').on('child_removed',s=>delDrop(s.key));for(const e of['child_added','child_changed']){WR.child('blocks').on(e,applyBlock);WR.child('chests').on(e,applyChest)}}
 async function start(){if(busy||on)return;busy=true;alert_('بيحمّل العالم…');const k=saveKey(),S=await load(k);unwatch();shared={};
 if(code&&FB){try{const r=FB.world(code),d=await wait(r.get(),8000);shared=d.val()||{};WR=r}catch(e){busy=false;return alert_('معرفتش أحمّل العالم، جرّب تاني')}}
-busy=false;curKey=k;begin(S);watch()}
+busy=false;curKey=k;begin(S);watch();remember()}
 function begin(S){on=true;$('menu').style.display='none';$('ui').style.display='block';stamp={};torches.clear();gen(code||world);changes=code?{}:S?S.m:{};
 if(code)Object.entries(shared.blocks||{}).forEach(([i,v])=>{if(v){changes[i]=v[0];stamp[U(+i)]=v[1]}});
 for(const k in changes){const i=U(+k),b=changes[k];W[i]=b;b==21?torches.add(i):torches.delete(i)}
@@ -249,7 +249,14 @@ const alert_=t=>$('pane').textContent=t;
 function pane(fill){const p=$('pane');p.textContent='';fill(p)}
 function field(p,ph,v){const i=document.createElement('input');i.placeholder=ph;i.value=v||'';p.append(i);return i}
 const setCreative=()=>{creative=!creative;try{localStorage.cr=creative?'1':'0'}catch(e){}};
-const TABS={'▶ Play':start,'Friends':()=>pane(p=>{p.textContent=lobby?'اللي أونلاين:':'الأونلاين مش متاح هنا';for(const q of lobby?lobby.peers():[]){const w=String(q.presence.w||'');btn(p,'🟢 '+String(q.presence.n||'لاعب').slice(0,12)+(w?' — '+w.slice(0,16):''),()=>w&&join(w))}}),
+// ===== الجيمات اللي لعبتها =====
+const hist=()=>{try{return JSON.parse(localStorage.hist)||[]}catch(e){return[]}},putHist=l=>{try{localStorage.hist=JSON.stringify(l.slice(0,15))}catch(e){}};
+const same=(a,b)=>a.code==b.code&&a.world==b.world&&a.cr==b.cr;
+const here_=()=>({code,world:code?'':world,cr:creative?1:0});
+function remember(friend){const l=hist(),e=here_(),old=l.find(x=>same(x,e))||{...e,friends:[]};if(friend){if(old.friends.includes(friend))return;old.friends=[friend,...old.friends].slice(0,4)}old.at=Date.now();putHist([old,...l.filter(x=>!same(x,e))])}
+async function resume(e){if(busy)return;if(creative!=!!e.cr)setCreative();if(e.code)return join(e.code);world=e.world;if(net!==lobby)await net.leave();net=lobby;code='';start()}
+function games(){const l=hist();if(!l.length)return start();pane(p=>{p.textContent='جيماتك:';for(const e of l){const t=(e.code?'👥 غرفة '+e.code+(e.friends.length?' — مع '+e.friends.join('، '):''):'🌍 '+e.world)+' — '+(e.cr?'إبداع':'بقاء')+' — '+new Date(e.at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});const b=btn(p,t,()=>resume(e));b.style.cssText='display:block;width:100%;margin:4px 0'}})}
+const TABS={'▶ Play':games,'Friends':()=>pane(p=>{p.textContent=lobby?'اللي أونلاين:':'الأونلاين مش متاح هنا';for(const q of lobby?lobby.peers():[]){const w=String(q.presence.w||'');btn(p,'🟢 '+String(q.presence.n||'لاعب').slice(0,12)+(w?' — '+w.slice(0,16):''),()=>w&&join(w))}}),
 'Servers':()=>pane(p=>{const i=field(p,'كود أو اسم السيرفر');btn(p,'دخول',()=>join(i.value));btn(p,'إنشاء غرفة بكود',()=>join('r'+F(R()*9000+1000)))}),
 'Worlds':()=>pane(p=>{const i=field(p,'اسم العالم',world);btn(p,'العب فيه لوحدك',()=>{world=i.value||world;if(net!==lobby)net.leave();net=lobby;code='';start()});btn(p,creative?'الوضع: إبداع':'الوضع: بقاء',()=>{setCreative();TABS.Worlds()})}),
 'Skins':()=>pane(p=>SK.forEach((c,i)=>{const b=btn(p,c[0],()=>{skin=i;shown=-1;avatar();pub({sk:i})});b.style.background=c[1];if(c[1]=='#f1f5f9')b.style.color='#111'})),
@@ -258,12 +265,12 @@ const TABS={'▶ Play':start,'Friends':()=>pane(p=>{p.textContent=lobby?'الل�
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
 // ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
 addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
-const ver=document.createElement('small');ver.textContent='نسخة ١٢';$('menu').append(ver);
+const ver=document.createElement('small');ver.textContent='نسخة ١٣';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
 const isHost=()=>{if(!code||!net)return true;const a=peers().filter(p=>p.sameTab||p.presence.w==code).map(p=>p.peer).sort(),me=peers().find(p=>p.sameTab);return!me||a[0]===me.peer};
-function sync(){const here=new Set();let host=null;for(const p of peers()){const q=p.presence;if(p.sameTab||q.w!=code||!Array.isArray(q.p))continue;here.add(p.peer);
+function sync(){const here=new Set();let host=null;for(const p of peers()){const q=p.presence;if(p.sameTab||q.w!=code||!Array.isArray(q.p))continue;here.add(p.peer);if(code&&on)remember(String(q.n||'لاعب').slice(0,12));
 const n=String(q.n||'لاعب').slice(0,12),o=others[p.peer]||(others[p.peer]={m:hero(q.sk||0,n),last:0,sk:q.sk||0});if(o.sk!==(q.sk||0)){sc.remove(o.m);o.m=hero(q.sk||0,n);o.sk=q.sk||0;o.to=o.held=o.arm=o.hm=o.am=undefined}(o.to||(o.to=new T.Vector3(),o.m.position.set(q.p[0],q.p[1],q.p[2]),o.to)).set(q.p[0],q.p[1],q.p[2]);o.m.rotation.y=q.p[3]+Math.PI;o.m.scale.y=q.p[5]?.72:1;dress(o,q.p[6]||0,q.p[7]||0);o.m.userData.head.rotation.x=-Math.max(-1.2,Math.min(1.2,q.p[4]||0));
 if(q.c&&seen[p.peer]!==q.c[0]){seen[p.peer]=q.c[0];say(n+': '+String(q.c[1]).slice(0,60))}
 for(const[s,i,d]of q.h||[])if(s>o.last){o.last=s;if(isHost())hitMob(i,Math.min(7,d))}
