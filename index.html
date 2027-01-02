@@ -212,9 +212,18 @@ for(const k in meshes)meshes[k].forEach(m=>{sc.remove(m);m.geometry.dispose()});
 let x=MID,z=MID;for(let i=0;i<200&&top_(x,z)<=SEA;i++){x=MID+R()*80-40;z=MID+R()*80-40}
 P={x,z,y:top_(x,z),vy:0,yaw:0,pitch:-.3,hp:10,food:10,ground:true,armor:0,air:10,drown:0};stream(25);inv=creative?{}:{4:3};hot=creative?[1,3,13,7,21,19,20,31,33]:[4,0,0,0,0,0,0,0,0];sel=0;fly=false;sneak=false;stop();keys.jump=keys.down=0;chests=code?{}:S&&S.c||{};if(code)for(const k in shared.chests||{})applyChest({key:k,val:()=>shared.chests[k]});if(S){Object.assign(P,S.p);inv=S.inv;hot=S.hot;stream(25)}
 for(const k in drops)delDrop(k);if(!code&&S&&S.d)S.d.forEach((d,i)=>addDrop('s'+i,d));mobs.forEach(m=>sc.remove(m.m));mobs=[];arrows.forEach(o=>sc.remove(o.a));arrows=[];for(let i=0;i<23;i++){const k=i>=20?8:i<12?i%4:[4,5,7][i%3],mx=x+R()*70-35,mz=z+R()*70-35;mobs.push({k,x:mx,z:mz,y:top_(mx,mz),hp:KIND[k][2],a:R()*6,m:mobMesh(k)})}for(let i=0;i<2;i++)mobs.push({k:9,x,z,y:SEA-3,hp:0,a:0,m:mobMesh(9)});fillSea();fillHorses(code?null:S&&S.h);bar();pub({w:code||null});
-folk.forEach(f=>sc.remove(f.m));folk=[];villages.forEach(([cx,cz,g])=>['#f8fafc','#1e40af','#166534','#9d174d','#a16207'].forEach((c,i)=>{const m=person(c,i%2?'قروية':'قروي');box(m.userData.head,['#f8fafc','#dc2626','#0f766e','#7c3aed','#334155'][i],0,.5,0,.52,.14,.52);folk.push({m,x:cx+.5,z:cz+.5,y:g,r:3.2+i%3*.6,a:i*1.26,d:i%2?1:-1})}))}
-// حركة القرويين محسوبة من الساعة، فكل اللاعبين بيشوفوهم في نفس المكان
-function walk(){const t=Date.now()/1000;for(const f of folk){const a=f.a+t*.25*f.d;f.m.visible=H(f.x-P.x,f.z-P.z)<80;f.m.position.set(f.x+Math.cos(a)*f.r,f.y,f.z+Math.sin(a)*f.r);f.m.rotation.y=Math.atan2(-Math.sin(a)*f.d,Math.cos(a)*f.d)}}
+folk.forEach(f=>sc.remove(f.m));folk=[];villages.forEach(([cx,cz,g])=>['#f8fafc','#1e40af','#166534','#9d174d','#a16207'].forEach((c,i)=>{const m=person(c,i%2?'قروية':'قروي');box(m.userData.head,['#f8fafc','#dc2626','#0f766e','#7c3aed','#334155'][i],0,.5,0,.52,.14,.52);folk.push({m,i,x:cx+.5,z:cz+.5,y:g,d:i%2?1:-1,hx:[-8,8,-8,8,-8][i],hz:[-8,-8,8,8,-8][i],path:null,night:null,act:0})}))}
+// يوم القرويين: لفة في القرية وشغل وكلام بالنهار، ونوم في البيوت بالليل. محسوب من الساعة عشان اللاعبين يشوفوه زي بعض
+const TOUR=[[8,.5,1],[2,2,0],[.5,8,2],[-2,2,0],[-8,.5,3],[-2,-2,0],[-.5,-8,1],[2,-2,0]],PACE=1.9,REST=4;
+function tourAt(f,t){const pts=f.d>0?TOUR:[...TOUR].reverse(),seg=pts.map((q,i)=>{const n=pts[(i+1)%8];return{q,n,w:H(n[0]-q[0],n[1]-q[1])/PACE,r:q[2]?REST:0}}),all=seg.reduce((v,g)=>v+g.w+g.r,0);let u=(t+f.i*all/5)%all;
+for(const g of seg){if(u<g.r)return{x:g.q[0],z:g.q[1],act:g.q[2]};u-=g.r;if(u<g.w){const k=u/g.w;return{x:g.q[0]+(g.n[0]-g.q[0])*k,z:g.q[1]+(g.n[1]-g.q[1])*k,act:0}}u-=g.w}return{x:pts[0][0],z:pts[0][1],act:0}}
+function walk(dt,night){const t=Date.now()/1000;for(const f of folk){const p=f.m.position,sx=Math.sign(f.hx),sz=Math.sign(f.hz),bx=f.x+f.hx+(f.i<4?1:-1),bz=f.z+f.hz+.9,door=[f.x+f.hx,f.z+sz*.5],in_=[f.x+f.hx,f.z+f.hz];
+if(f.night===null){f.night=night;if(night){p.set(bx,f.y,bz);f.path=[]}else{const q=tourAt(f,t);p.set(f.x+q.x,f.y,f.z+q.z)}}
+if(night!=f.night){f.night=night;f.m.rotation.x=0;p.y=f.y;f.path=night?[[f.x+sx*2,f.z+sz*2],door,in_,[bx,bz]]:[in_,door,[f.x+sx*2,f.z+sz*2]]}
+let tx,tz;f.act=0;if(f.path&&f.path.length){[tx,tz]=f.path[0]}else if(night){f.m.rotation.set(-1.5708,0,0);p.set(bx,f.y+.65,bz);f.act=9}else{const q=tourAt(f,t);tx=f.x+q.x;tz=f.z+q.z;f.act=q.act}
+if(f.act!=9){const dx=tx-p.x,dz=tz-p.z,d=H(dx,dz),step=(f.path&&f.path.length?2.4:3)*dt;if(d>step){p.x+=dx/d*step;p.z+=dz/d*step;f.m.rotation.y=Math.atan2(dx,dz);f.act=0}else{p.x=tx;p.z=tz;if(f.path)f.path.shift();if(f.act)f.m.rotation.y=Math.atan2(f.x-p.x,f.z-p.z)}}
+for(const o of f.m.children)if(o.isSprite)o.visible=f.act!=9;f.m.visible=H(f.x-P.x,f.z-P.z)<80}}
+function pose(f){const u=f.m.userData,t=Date.now()/1000+f.i;u.head.rotation.set(0,0,0);if(f.act==1)u.limbs[3].rotation.x=-1.1+Math.sin(t*9)*.6;else if(f.act==2)u.head.rotation.y=Math.sin(t*1.6);else if(f.act==3){u.head.rotation.x=Math.sin(t*6)*.18;u.limbs[2].rotation.x=-.5+Math.sin(t*4)*.3}}
 const have=id=>creative?99:inv[id]||0,add=(id,n)=>{if(creative)return;inv[id]=(inv[id]||0)+n;if(!hot.includes(id)){const i=hot.indexOf(0);if(i>=0)hot[i]=id}bar()};
 function btn(p,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;p.append(b);return b}
 function bar(){$('bar').textContent='';hot.forEach((id,i)=>{const b=btn($('bar'),id&&have(id)?NM[id]+(creative?'':' '+inv[id]):'·',()=>{sel=i;bar()});b.style.border=i==sel?'2px solid #fde047':'2px solid #555';if(id&&COL[id])b.style.background=COL[id]});btn($('bar'),'⋯',()=>$('bag').onclick())}
@@ -235,7 +244,7 @@ $('bag').onclick=()=>win('الشنطة (دوس تحطها في الشريط)',w=
 // الجسم بيحمرّ نص ثانية لما ينضرب
 function flash(g){const list=[];g.traverse(o=>{if(o.isMesh&&o.material.color){if(o.userData.c===undefined)o.userData.c=o.material.color.getHex();o.material.color.set('#ff1f1f');list.push(o)}});clearTimeout(g.userData.red);g.userData.red=setTimeout(()=>{for(const o of list)o.material.color.setHex(o.userData.c)},500)}
 // أصحابك والقرويين والسمك
-function entAt(x,y,z){const body=g=>g.visible&&H(g.position.x-x,g.position.z-z)<.5&&y>g.position.y&&y<g.position.y+1.95;for(const id in others)if(body(others[id].m))return{m:others[id].m,id};for(const f of folk)if(body(f.m))return{m:f.m};for(let i=0;i<horses.length;i++){const q=horses[i].m.position;if(i!=ride&&H(q.x-x,q.z-z)<.75&&y>q.y&&y<q.y+1.9)return{m:horses[i].m,horse:i}}for(const f of sea)if(f.m.visible&&f.m.position.distanceTo({x,y,z})<.4)return{m:f.m}}
+function entAt(x,y,z){const body=g=>g.visible&&!g.rotation.x&&H(g.position.x-x,g.position.z-z)<.5&&y>g.position.y&&y<g.position.y+1.95;for(const id in others)if(body(others[id].m))return{m:others[id].m,id};for(const f of folk)if(body(f.m))return{m:f.m};for(let i=0;i<horses.length;i++){const q=horses[i].m.position;if(i!=ride&&H(q.x-x,q.z-z)<.75&&y>q.y&&y<q.y+1.9)return{m:horses[i].m,horse:i}}for(const f of sea)if(f.m.visible&&f.m.position.distanceTo({x,y,z})<.4)return{m:f.m}}
 // ===== الحصان =====
 let horses=[],ride=-1;
 function horseMesh(){const g=new T.Group(),c='#8b4a23',m='#2b160a';box(g,c,0,1,0,.62,.6,1.25);box(g,c,0,1.4,.62,.3,.6,.34);box(g,c,0,1.7,.86,.32,.3,.55);box(g,'#d9b38c',0,1.62,1.16,.26,.18,.1);box(g,m,0,1.55,.45,.1,.75,.16);box(g,m,0,.98,-.72,.14,.5,.14);box(g,'#7f1d1d',0,1.33,-.08,.66,.08,.5);
@@ -332,7 +341,7 @@ row.scrollIntoView({block:'nearest'})}),
 for(const k in TABS)btn($('tabs'),k,TABS[k]);
 // ملء الشاشة بالعرض: المتصفح بيسمح بيه بس بعد لمسة من اللاعب
 addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})},true);
-const ver=document.createElement('small');ver.textContent='نسخة ٢٢';$('menu').append(ver);
+const ver=document.createElement('small');ver.textContent='نسخة ٢٣';$('menu').append(ver);
 (async()=>{lobby=FB?await FB.use('room').catch(()=>null):null;net=net||lobby;pub({n:myName,sk:skin});
 const r=new URLSearchParams(location.search).get('room');if(r&&lobby)join(r)})();
 const peers=()=>net?net.peers():[];
@@ -433,6 +442,6 @@ if(ride>=0){sneak=false;fly=false}cam.position.set(P.x,P.y+(ride>=0?2.5:sneak&&!
 acc+=dt;if(acc>.15){acc=0;sync();const near=[...torches].map(i=>new T.Vector3(i%N+.5,F(i/N/N)+.8,F(i/N)%N+.5)).sort((a,b)=>a.distanceTo(cam.position)-b.distanceTo(cam.position));lamps.forEach((l,i)=>{l.intensity=near[i]?1.2:0;if(near[i])l.position.copy(near[i])});
 $('hp').textContent=creative?'':'❤'.repeat(Math.max(0,Math.ceil(P.hp)))+'  🍖'+Math.ceil(P.food)+(P.armor?'  🛡':'');
 const r=v=>+v.toFixed(1);pub({n:myName,sk:skin,w:code||null,p:[r(P.x),r(P.y),r(P.z),r(P.yaw),r(P.pitch),sneak&&!fly?1:0,have(hot[sel])>0?hot[sel]:0,P.armor||0,ride,myCol()],h:hits});if(net&&code)net.presence({m:host?mobs.map(m=>[r(m.x),m.y,r(m.z),Math.ceil(m.hp)]):null}).catch(()=>{})}
-water_(dt);fly_(dt);stepDrops(dt,now);walk();swim();voices(dt);for(const o of Object.values(others)){if(o.to){if(o.m.position.distanceTo(o.to)>6)o.m.position.copy(o.to);else o.m.position.lerp(o.to,1-Math.exp(-12*dt))}anim(o.m,dt);if(o.ride>=0){const l=o.m.userData.limbs;l[0].rotation.x=l[1].rotation.x=-1.35}}stepHorses(dt);for(const f of folk)anim(f.m,dt);for(const m of mobs)if(m.m.visible)anim(m.m,dt);for(const k of dirty)if(meshes[k]){const[x,z]=k.split(',');chunk(+x,+z)}dirty.clear();hand(dt);stream(1);ren.render(sc,cam)}
+water_(dt);fly_(dt);stepDrops(dt,now);walk(dt,night);swim();voices(dt);for(const o of Object.values(others)){if(o.to){if(o.m.position.distanceTo(o.to)>6)o.m.position.copy(o.to);else o.m.position.lerp(o.to,1-Math.exp(-12*dt))}anim(o.m,dt);if(o.ride>=0){const l=o.m.userData.limbs;l[0].rotation.x=l[1].rotation.x=-1.35}}stepHorses(dt);for(const f of folk){anim(f.m,dt);pose(f)}for(const m of mobs)if(m.m.visible)anim(m.m,dt);for(const k of dirty)if(meshes[k]){const[x,z]=k.split(',');chunk(+x,+z)}dirty.clear();hand(dt);stream(1);ren.render(sc,cam)}
 requestAnimationFrame(loop);
 </script></body></html>
